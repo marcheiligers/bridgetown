@@ -22,7 +22,7 @@ module Bridgetown
     def serveable?
       server
       true
-    rescue LoadError, NameError
+    rescue LoadError, NameError => e
       false
     end
   end
@@ -72,19 +72,21 @@ module Bridgetown
           config: rack_config_file,
         }).tap do |server|
           if server.serveable?
-            pid_tracker.create_pid_dir
+            # pid_tracker.create_pid_dir
 
             bt_options.skip_live_reload ||= !server.using_puma?
 
             build_args = ["-w"] + Array(ARGV[1..])
-            build_pid = Process.fork { Bridgetown::Commands::Build[*build_args].() }
-            pid_tracker.add_pid(build_pid, file: :bridgetown)
+            # build_pid = Process.new { Bridgetown::Commands::Build[*build_args].() }
+            # pid_tracker.add_pid(build_pid, file: :bridgetown)
+            build_thread = Thread.new { Bridgetown::Commands::Build[*build_args].() }
 
             after_stop_callback = -> {
               say "Stopping Bridgetown server..."
               Bridgetown::Hooks.trigger :site, :server_shutdown
-              Process.kill "SIGINT", build_pid
-              pid_tracker.remove_pidfile :bridgetown
+              # Process.kill "SIGINT", build_pid
+              # pid_tracker.remove_pidfile :bridgetown
+              Bridgetown::Watcher.shutdown = true
 
               # Shut down the frontend bundler etc. if they're running
               unless Bridgetown.env.production? || bt_options[:skip_frontend]

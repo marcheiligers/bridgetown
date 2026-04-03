@@ -1,4 +1,6 @@
 # frozen_string_literal: true
+#
+require 'nokogiri'
 
 Bridgetown.configure do
   # attempt multiple inits just to ensure it is idempotent

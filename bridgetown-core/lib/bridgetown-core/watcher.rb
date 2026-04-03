@@ -31,8 +31,10 @@ module Bridgetown
 
       Bridgetown.logger.info "Watcher:", "enabled." unless options[:start_command]
 
-      trap("INT") do
-        self.shutdown = true
+      unless options[:start_command]
+        trap("INT") do
+          self.shutdown = true
+        end
       end
 
       sleep_forever

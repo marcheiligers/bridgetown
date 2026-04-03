@@ -19,6 +19,9 @@ group :test do
   gem "minitest-stub_any_instance"
   gem "nokogiri", "~> 1.7"
   gem "nokolexbor"
+  # Puma for Integration tests.
+  # if the server included in bridgetown-core/lib/site_template/Gemfile.erb changes, this should change too
+  gem "puma", "< 8"
   gem "rack-test"
   gem "rubocop-bridgetown", "~> 0.6", require: false
   gem "simplecov"
